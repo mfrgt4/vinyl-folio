@@ -16,10 +16,10 @@ const LINKS: [string, string][] = [
   ["/mes-musiques", "Mes Musiques"],
   ["/mes-films", "Mes Films"],
   ["/a-decouvrir", "Vos Musiques"],
-  ["/communaute", "Communauté"],
   ["/ajouter", "Ajouter une musique"],
   ["/films", "Vos Films"],
   ["/ajouter-film", "Ajouter un film"],
+  ["/communaute", "Communauté"],
 ];
 export default function App() {
   const loc = useLocation();
