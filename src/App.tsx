@@ -8,12 +8,16 @@ const About = lazy(() => import("./pages/About"));
 const Songs = lazy(() => import("./pages/Songs"));
 const Community = lazy(() => import("./pages/Community"));
 const Submit = lazy(() => import("./pages/Submit"));
+const Films = lazy(() => import("./pages/Films"));
+const SubmitFilm = lazy(() => import("./pages/SubmitFilm"));
 const LINKS: [string, string][] = [
   ["/a-propos", "A Propos"],
   ["/mes-musiques", "Mes Musiques"],
   ["/a-decouvrir", "A Découvrir"],
   ["/communaute", "Communauté"],
   ["/ajouter", "Ajouter une musique"],
+  ["/films", "Films"],
+  ["/ajouter-film", "Ajouter un film"],
 ];
 export default function App() {
   const loc = useLocation();
@@ -66,6 +70,8 @@ export default function App() {
               <Route path="/a-decouvrir" element={<Songs />} />
               <Route path="/communaute" element={<Community />} />
               <Route path="/ajouter" element={<Submit />} />
+              <Route path="/films" element={<Films />} />
+              <Route path="/ajouter-film" element={<SubmitFilm />} />
             </Routes>
           </Suspense>
         </motion.main>
