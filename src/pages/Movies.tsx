@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 /**
- * TES FILMS À TOI — c'est ici que tu changes tes films
- * Remplace les titres / réalisateurs / années / affiches par les tiens
+ * TES FILMS À TOI
+ * audio = ta bande originale en MP3, dans public/audio/
+ * soundtrack = le nom de la BO qui s'affiche quand ça joue
  */
 const MOVIES = [
   {
@@ -15,6 +16,8 @@ const MOVIES = [
     genres: ['Romance', 'Musical', 'Drame'],
     color: '#BF2158',
     cover: '/images/films/la-la-land.jpg',
+    soundtrack: 'City of Stars — Justin Hurwitz',
+    audio: '/audio/la-la-land-city-of-stars.mp3',
   },
   {
     id: 'film-2',
@@ -25,6 +28,8 @@ const MOVIES = [
     genres: ['Science-fiction', 'Drame'],
     color: '#171717',
     cover: '/images/films/interstellar.jpg',
+    soundtrack: 'No Time For Caution — 【entity-Hans Zimmer¦canonical_name=Hans Zimmer】',
+    audio: '/audio/interstellar-no-time-for-caution.mp3',
   },
   {
     id: 'film-3',
@@ -35,80 +40,18 @@ const MOVIES = [
     genres: ['Thriller', 'Drame'],
     color: '#2B2B2B',
     cover: '/images/films/parasite.jpg',
+    soundtrack: 'The Belt of Faith — Jung Jae-il',
+    audio: '/audio/parasite-belt-of-faith.mp3',
   },
 ]
 
-/**
- * Bobine : 3 états enchaînés de façon fluide
- *  - repos   : cachée derrière l’affiche
- *  - survol  : sort un peu (20 %)
- *  - lecture : sort complètement (42 %) et tourne
- */
-function Reel({ spinning, hover, color }: { spinning: boolean; hover: boolean; color: string }) {
-  const el = useRef<HTMLDivElement>(null)
-  const s = useRef({ a: 0, v: 0 })
-  const target = useRef(0)
-  target.current = spinning ? 110 : 0
-
-  useEffect(() => {
-    let raf = 0
-    let last = performance.now()
-    const tick = (t: number) => {
-      const dt = Math.min(0.05, (t - last) / 1000)
-      last = t
-      s.current.v += (target.current - s.current.v) * Math.min(1, dt * 2.2)
-      s.current.a = (s.current.a + s.current.v * dt) % 360
-      if (el.current) el.current.style.transform = `rotate(${s.current.a}deg)`
-      if (target.current === 0 && s.current.v < 0.3) return
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [spinning])
-
-  const x = spinning ? 42 : hover ? 20 : 0
+/* Petite pellicule en haut et en bas de l'affiche */
+function FilmStrip() {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: '4%',
-        transform: `translateX(${x}%)`,
-        transition: 'transform .9s cubic-bezier(.22,1,.36,1)',
-      }}
-    >
-      <div
-        ref={el}
-        style={{
-          width: '100%',
-          height: '100%',
-          borderRadius: '50%',
-          position: 'relative',
-          background:
-            'conic-gradient(from 0deg, transparent 0 18%, rgba(255,255,255,.14) 24%, transparent 30% 68%, rgba(255,255,255,.1) 74%, transparent 80%), repeating-radial-gradient(#111 0 2px, #1b1b1b 3px 4px)',
-          boxShadow: '0 10px 24px -12px #000a',
-        }}
-      >
-        {/* TROUS DE LA BOBINE */}
-        {[0, 60, 120, 180, 240, 300].map((deg) => (
-          <div
-            key={deg}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              width: '14%',
-              height: '14%',
-              borderRadius: '50%',
-              background: '#E8E7E2',
-              transform: `rotate(${deg}deg) translateY(-110%) translateX(-50%)`,
-            }}
-          />
-        ))}
-        {/* MILIEU DE LA BOBINE */}
-        <div style={{ position: 'absolute', inset: '36%', borderRadius: '50%', background: color }}>
-          <div style={{ position: 'absolute', top: '10%', left: '46%', width: '8%', height: '8%', borderRadius: '50%', background: '#E8E7E2' }} />
-        </div>
-      </div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: '#111' }}>
+      {Array.from({ length: 12 }).map((_, k) => (
+        <div key={k} style={{ width: 14, height: 8, background: '#E8E7E2', borderRadius: 2 }} />
+      ))}
     </div>
   )
 }
@@ -117,12 +60,14 @@ export default function Movies() {
   const [i, setI] = useState(0)
   const [open, setOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
-  const [hoverId, setHoverId] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [t, setT] = useState(0)
+  const [dur, setDur] = useState(0)
   const n = MOVIES.length
   const lock = useRef(false)
   const touchX = useRef(0)
+  const a = useRef<HTMLAudioElement>(null)
   const go = (d: number) => setI(x => Math.min(n - 1, Math.max(0, x + d)))
   const cur = MOVIES[i]
 
@@ -144,7 +89,15 @@ export default function Movies() {
     return () => { document.body.style.overflow = b; document.documentElement.style.overflow = h }
   }, [])
 
-  useEffect(() => { setPlaying(false) }, [i])
+  // Changement de film : la BO s'arrête
+  useEffect(() => { a.current?.pause(); setPlaying(false); setT(0); setDur(0) }, [i])
+
+  useEffect(() => {
+    const el = a.current
+    if (!el) return
+    if (playing) el.play().catch(() => setPlaying(false))
+    else el.pause()
+  }, [playing, i])
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -152,10 +105,11 @@ export default function Movies() {
       if (searchOpen || open) return
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
+      if (e.key === ' ') { e.preventDefault(); togglePlay() }
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
-  }, [searchOpen, open])
+  }, [searchOpen, open, playing])
 
   const onWheel = (e: React.WheelEvent) => {
     if (searchOpen || open) return
@@ -166,10 +120,13 @@ export default function Movies() {
     setTimeout(() => (lock.current = false), 450)
   }
 
-  const toggle = () => {
-    // Pas de lecture pour les films, on ouvre juste la fiche
-    setOpen(true)
+  const togglePlay = () => {
+    if (!cur.audio) { setOpen(true); return }
+    setPlaying(!playing)
   }
+
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+  const progress = dur ? Math.min(1, t / dur) : 0
 
   return (
     <div
@@ -181,75 +138,103 @@ export default function Movies() {
         const dx = e.changedTouches[0].clientX - touchX.current
         if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
       }}
-      style={{ height: '100dvh', minHeight: 0, overflow: 'hidden', padding: '90px 4vw 24px', display: 'flex', flexDirection: 'column', position: 'relative' }}
+      style={{ height: '100dvh', minHeight: 0, overflow: 'hidden', padding: '90px 4vw 24px', display: 'flex', flexDirection: 'column', position: 'relative', background: '#171717', color: '#E8E7E2' }}
     >
+      <audio ref={a} src={cur.audio} onTimeUpdate={e => setT(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onEnded={() => setPlaying(false)} />
+
       <button
         className="mono"
         onClick={() => setSearchOpen(true)}
         aria-label="Rechercher un film"
-        style={{ position: 'absolute', top: 96, left: '4vw', zIndex: 20, background: 'none', border: 0, cursor: 'pointer', opacity: .7, padding: 0}}
+        style={{ position: 'absolute', top: 96, left: '4vw', zIndex: 20, background: 'none', border: 0, cursor: 'pointer', opacity: .7, padding: 0, color: '#E8E7E2' }}
       >
         Rechercher ⌕
       </button>
 
-      <div className="stage" style={{ flex: 1, minHeight: 0, height: 'auto', marginTop: 0 }}>
+      {/* PELLICULE / GALERIE CINÉMA */}
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
         {MOVIES.map((v, k) => {
           const o = k - i
-          const spinning = o === 0 && playing
+          if (Math.abs(o) > 2) return null
+          const isCenter = o === 0
           return (
             <motion.div
               key={v.id}
-              className="rec"
               role="button"
               tabIndex={0}
-              aria-label={v.title}
-              onClick={() => (o === 0 ? toggle() : setI(k))}
-              onKeyDown={e => e.key === 'Enter' && (o === 0 ? toggle() : setI(k))}
-              onMouseEnter={() => setHoverId(v.id)}
-              onMouseLeave={() => setHoverId(null)}
-              style={{ top: '50%', marginTop: -120 }}
+              aria-label={isCenter ? (playing ? `Pause ${v.title}` : `Écouter la BO de ${v.title}`) : v.title}
+              onClick={() => (isCenter ? togglePlay() : setI(k))}
+              onKeyDown={e => e.key === 'Enter' && (isCenter ? togglePlay() : setI(k))}
               animate={{
-                x: o * 190 + Math.sign(o) * 70 + (playing && o > 0 ? 60 : 0),
-                scale: o === 0 ? 1.25 : 0.8,
-                rotateY: o * -32,
+                scale: isCenter ? 1 : 0.75,
+                opacity: isCenter ? 1 : 0.45,
+                x: o * 40,
                 zIndex: 10 - Math.abs(o),
-                opacity: Math.abs(o) > 3 ? 0 : 1,
+                filter: isCenter ? 'grayscale(0%)' : 'grayscale(70%)',
               }}
               transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+              style={{
+                width: isCenter ? 'min(320px, 62vw)' : 'min(220px, 40vw)',
+                aspectRatio: '2/3',
+                flexShrink: 0,
+                cursor: 'pointer',
+                position: 'relative',
+                background: '#111',
+                boxShadow: isCenter ? '0 30px 60px -20px #000' : 'none',
+              }}
             >
-              <Reel spinning={spinning} hover={hoverId === v.id} color={v.color} />
-              <div
-                className="cover"
-                style={{
-                  backgroundColor: v.color,
-                  backgroundImage: v.cover ? `url("${v.cover}")` : undefined,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  transform: 'none',
-                }}
-              >
-                {!v.cover && (
-                  <span className="mono" style={{ color: '#fff', padding: 12, display: 'block' }}>
-                    {String(k + 1).padStart(2, '0')}
-                  </span>
+              <FilmStrip />
+              <div style={{ position: 'relative', height: 'calc(100% - 52px)', overflow: 'hidden', backgroundColor: v.color, backgroundImage: v.cover ? `url("${v.cover}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                {!v.cover && <span className="mono" style={{ color: '#fff', padding: 12, display: 'block' }}>{v.title}</span>}
+                {/* BOUTON PLAY AU CENTRE */}
+                {isCenter && (
+                  <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: playing ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.35)' }}>
+                    <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--pink)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 26 }}>
+                      {playing ? '❚❚' : '▶'}
+                    </div>
+                  </div>
                 )}
+                {/* TICKET EN BAS */}
+                <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12, background: '#E8E7E2', color: '#171717', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="mono" style={{ margin: 0, color: '#171717' }}>🎬 {v.year}</span>
+                  <span className="mono" style={{ margin: 0, color: 'var(--pink)' }}>{isCenter && playing ? 'BO EN LECTURE' : 'BO'}</span>
+                </div>
               </div>
+              <FilmStrip />
             </motion.div>
           )
         })}
       </div>
 
+      {/* INFOS + LECTEUR BO */}
       <AnimatePresence mode="wait">
-        <motion.div key={cur.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h2 style={{ fontSize: 'clamp(28px, 5vh, 48px)', margin: 0 }}>{cur.title}</h2>
+        <motion.div key={cur.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <h2 style={{ fontSize: 'clamp(28px, 5vh, 48px)', margin: 0, color: '#E8E7E2' }}>{cur.title}</h2>
           <p className="mono" style={{ color: 'var(--pink)', margin: 0 }}>{cur.director} / {cur.year}</p>
+          <p className="mono" style={{ margin: '8px 0 0', color: '#E8E7E2', opacity: .8 }}>{playing ? '♪ ' + cur.soundtrack : '♫ ' + cur.soundtrack}</p>
+          {/* BARRE DE PROGRESSION BO */}
+          <div style={{ width: 'min(420px, 80vw)', margin: '10px auto 0' }}>
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label="Position dans la bande originale"
+              onClick={e => { if (a.current && dur) { const r = e.currentTarget.getBoundingClientRect(); a.current.currentTime = ((e.clientX - r.left) / r.width) * dur } }}
+              style={{ height: 4, background: '#444', borderRadius: 99, cursor: 'pointer', overflow: 'hidden' }}
+            >
+              <div style={{ width: `${progress * 100}%`, height: '100%', background: 'var(--pink)' }} />
+            </div>
+            <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, color: '#E8E7E2' }}>
+              <span>{fmt(t)}</span><span>{dur ? fmt(dur) : '—:—'}</span>
+            </div>
+          </div>
         </motion.div>
       </AnimatePresence>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 16 }}>
-        <button className="mono" onClick={() => go(-1)}>← Préc.</button>
-        <button className="mono" onClick={() => setOpen(true)}>Détails</button>
-        <button className="mono" onClick={() => go(1)}>Suiv. →</button>
+        <button className="mono" onClick={() => go(-1)} style={{ color: '#E8E7E2' }}>← Préc.</button>
+        <button className="mono" onClick={togglePlay} style={{ color: 'var(--pink)' }}>{playing ? 'Pause BO' : 'Écouter la BO'}</button>
+        <button className="mono" onClick={() => setOpen(true)} style={{ color: '#E8E7E2' }}>Détails</button>
+        <button className="mono" onClick={() => go(1)} style={{ color: '#E8E7E2' }}>Suiv. →</button>
       </div>
 
       {/* RECHERCHE */}
@@ -299,7 +284,7 @@ export default function Movies() {
         )}
       </AnimatePresence>
 
-      {/* FICHE DÉTAILS */}
+      {/* FICHE DÉTAILS + BO */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -312,6 +297,10 @@ export default function Movies() {
               <h2 style={{ margin: 0 }}>{cur.title}</h2>
               <p style={{ margin: '20px 0' }}>{cur.desc}</p>
               <p className="mono">Genres : {cur.genres.join(' · ')}</p>
+              <p className="mono" style={{ marginTop: 16, color: 'var(--pink)' }}>Bande originale : {cur.soundtrack}</p>
+              <button className="btn" style={{ marginTop: 16 }} onClick={e => { e.stopPropagation(); togglePlay() }}>
+                {playing ? 'Pause la BO ❚❚' : 'Écouter la BO ▶'}
+              </button>
               <p className="mono" style={{ marginTop: 24 }}>Cliquer pour fermer</p>
             </motion.div>
           </motion.div>
