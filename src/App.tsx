@@ -15,10 +15,10 @@ const LINKS: [string, string][] = [
   ["/a-propos", "A Propos"],
   ["/mes-musiques", "Mes Musiques"],
   ["/mes-films", "Mes Films"],
-  ["/a-decouvrir", "A Découvrir"],
+  ["/a-decouvrir", "Vos Musiques"],
   ["/communaute", "Communauté"],
   ["/ajouter", "Ajouter une musique"],
-  ["/films", "Films"],
+  ["/films", "Vos Films"],
   ["/ajouter-film", "Ajouter un film"],
 ];
 export default function App() {
