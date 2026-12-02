@@ -44,9 +44,9 @@ export const VINYLS: Vinyl[] = [
   desc:'Un morceau sensuel et hypnotique. Rochelle Jordan pose sa voix avec douceur et arrive à te fait bouger sans t’en rendre compte. Ce que j’aime ici, c’est le côté séducteur et cette basse qui te garde accrochée du début à la fin.',
   tools:['House', 'R&B']},
 
- {id:'v7',title:'Whatever it takes',cat:'Imagine Dragons',year:2017,color:'#FFFFFF',
-  cover:'/covers/Whatever-It-Takes.jpeg',
-  audio:'/audios/Whatever-It-Takes.mp3',
+ {id:'v7',title:'Whatever It Takes',cat:'Imagine Dragons',year:2017,color:'#FFFFFF',
+  cover:'/covers/Whatever-it-takes.jpeg',
+  audio:'/audios/Whatever-it-takes.mp3',
   desc: 'Un morceau qui te pousse à te dépasser. J’adore ici la montée en puissance du refrain et qui explose après. Cette énergie te donne envie de tout donner.',
   tools: ['Rock alternatif', 'Pop rock', 'Arena rock']}]
 
