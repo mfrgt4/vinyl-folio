@@ -16,7 +16,7 @@ const MOVIES: Movie[] = [
     desc: '50èmes Hunger Games, la deuxième Expiation. Le Capitole double le nombre de tributs : 48 adolescents sont envoyés dans l’arène. Parmi eux, Haymitch Abernathy, 16 ans, du district 12. Un garçon futé et rebelle qui va devoir survivre à une arène plus cruelle que jamais, et comprendre que le vrai combat ne se joue pas seulement dans l’arène, mais contre le Capitole lui-même.',
     genres: ['Dystopie', 'Action', 'Aventure', 'Drame'], color: '#C99A2E',
     cover: '/images/affiches/HG_Lever-de-soleil-sur-la-moisson.jpeg',
-    soundtrack: 'Draw You Out — 【entity-Noah Kahan¦canonical_name=Noah Kahan】', audio: '/audios/Draw-you-out.mp3',
+    soundtrack: 'Draw You Out — Noah Kahan', audio: '/audios/Draw-you-out.mp3',
   },
   {
     id: 'film-2', title: 'Interstellar', director: 'Christopher Nolan', year: 2014,
