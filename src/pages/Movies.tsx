@@ -12,8 +12,8 @@ interface Movie {
 }
 const MOVIES: Movie[] = [
   {
-    id: 'film-1', title: 'La La Land', director: 'Damien Chazelle', year: 2016,
-    desc: 'Une actrice et un pianiste de jazz se rencontrent à Los Angeles. Un film sur les rêves qu’on poursuit et ceux qu’on laisse derrière.',
+    id: 'film-1', title: 'Hunger Games : Lever de soleil sur la moisson', director: 'Francis Lawrence', year: 2026,
+    desc: '',
     genres: ['Romance', 'Musical', 'Drame'], color: '#BF2158',
     cover: '/images/films/la-la-land.jpg',
     soundtrack: 'City of Stars — Justin Hurwitz', audio: '/audio/la-la-land-city-of-stars.mp3',

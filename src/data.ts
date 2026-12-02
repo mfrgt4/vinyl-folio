@@ -42,7 +42,13 @@ export const VINYLS: Vinyl[] = [
   cover:'/covers/Bite-The-Bait.jpg',
   audio:'/audios/Bite-The-Bait.mp3',
   desc:'Un morceau sensuel et hypnotique. Rochelle Jordan pose sa voix avec douceur et arrive à te fait bouger sans t’en rendre compte. Ce que j’aime ici, c’est le côté séducteur et cette basse qui te garde accrochée du début à la fin.',
-  tools:['House', 'R&B']}]  
+  tools:['House', 'R&B']},
+
+ {id:'v7',title:'Whatever it takes',cat:'Imagine Dragons',year:2017,color:'#FFFFFF',
+  cover:'/covers/Whatever-It-Takes.jpeg',
+  audio:'/audios/Whatever-It-Takes.mp3',
+  desc: 'Un morceau qui te pousse à te dépasser. J’adore ici la montée en puissance du refrain et qui explose après. Cette énergie te donne envie de tout donner.',
+  tools: ['Rock alternatif', 'Pop rock', 'Arena rock']}]
 
 export const SONGS: Song[] = [
  {id:'s1',title:'Borderline',artist:'Tame Impala',dur:'4:08',color:'#873B43',cover:'/covers/Borderline.jpeg',src:S+'1.mp3',status:'ok'},
