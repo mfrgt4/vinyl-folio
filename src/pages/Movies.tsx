@@ -15,7 +15,7 @@ const MOVIES: Movie[] = [
     id: 'film-1', title: ' Hunger Games : Lever de soleil sur la moisson', director: 'Francis Lawrence', year: 2026,
     desc: '50èmes Hunger Games, la deuxième Expiation. Le Capitole double le nombre de tributs : 48 adolescents sont envoyés dans l’arène. Parmi eux, Haymitch Abernathy, 16 ans, du district 12. Un garçon futé et rebelle qui va devoir survivre à une arène plus cruelle que jamais, et comprendre que le vrai combat ne se joue pas seulement dans l’arène, mais contre le Capitole lui-même.',
     genres: ['Dystopie', 'Action', 'Aventure', 'Drame'], color: '#C99A2E',
-    cover: '/images/affiches/HG_Lever-de-soleil-sur-la-moisson.jpeg',
+    cover: '/affiches/HG_Lever-de-soleil-sur-la-moisson.jpeg',
     soundtrack: 'Draw You Out — Noah Kahan', audio: '/audios/Draw-you-out.mp3',
   },
   {
