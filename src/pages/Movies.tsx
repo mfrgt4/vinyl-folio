@@ -12,18 +12,18 @@ interface Movie {
 }
 const MOVIES: Movie[] = [
   {
-    id: 'film-1', title: 'Hunger Games : Lever de soleil sur la moisson', director: 'Francis Lawrence', year: 2026,
+    id: 'film-1', title: ' Hunger Games : Lever de soleil sur la moisson', director: 'Francis Lawrence', year: 2026,
     desc: '50èmes Hunger Games, la deuxième Expiation. Le Capitole double le nombre de tributs : 48 adolescents sont envoyés dans l’arène. Parmi eux, Haymitch Abernathy, 16 ans, du district 12. Un garçon futé et rebelle qui va devoir survivre à une arène plus cruelle que jamais, et comprendre que le vrai combat ne se joue pas seulement dans l’arène, mais contre le Capitole lui-même.',
     genres: ['Dystopie', 'Action', 'Aventure', 'Drame'], color: '#C99A2E',
     cover: '/images/affiches/HG_Lever-de-soleil-sur-la-moisson.jpeg',
-    soundtrack: 'Draw You Out — Noah Kahan', audio: '/audios/Draw-you-out.mp3',
+    soundtrack: 'Draw You Out — 【entity-Noah Kahan¦canonical_name=Noah Kahan】', audio: '/audios/Draw-you-out.mp3',
   },
   {
     id: 'film-2', title: 'Interstellar', director: 'Christopher Nolan', year: 2014,
     desc: 'La Terre se meurt. Un groupe d’explorateurs traverse un trou de ver à la recherche d’une nouvelle planète pour l’humanité.',
     genres: ['Science-fiction', 'Drame'], color: '#171717',
     cover: '/images/films/interstellar.jpg',
-    soundtrack: 'No Time For Caution — Hans Zimmer', audio: '/audio/interstellar-no-time-for-caution.mp3',
+    soundtrack: 'No Time For Caution — 【entity-Hans Zimmer¦canonical_name=Hans Zimmer】', audio: '/audio/interstellar-no-time-for-caution.mp3',
   },
   {
     id: 'film-3', title: 'Parasite', director: 'Bong Joon-ho', year: 2019,
@@ -220,10 +220,18 @@ export default function Movies() {
               <Reel spinning={spinning} hover={hoverId === v.id} />
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#111', boxShadow: '0 18px 30px -18px #0008' }}>
                 <Perfs />
-                <div style={{ flex: 1, position: 'relative', backgroundColor: v.color, backgroundImage: v.cover ? `url("${v.cover}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                {/* AFFICHE = VRAIE IMAGE, PLUS DE COULEUR */}
+                <div style={{ flex: 1, position: 'relative', background: '#111', overflow: 'hidden' }}>
+                  {v.cover && (
+                    <img
+                      src={v.cover}
+                      alt={`Affiche ${v.title}`}
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  )}
                   {!v.cover && <span className="mono" style={{ color: '#fff', padding: 12, display: 'block' }}>{v.title}</span>}
                   {/* petit ticket de cinéma */}
-                  <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, background: '#E8E7E2', color: '#171717', padding: '6px 10px', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, background: '#E8E7E2', color: '#171717', padding: '6px 10px', display: 'flex', justifyContent: 'space-between', zIndex: 2 }}>
                     <span className="mono" style={{ margin: 0, color: '#171717' }}>{String(k + 1).padStart(2, '0')} — {v.year}</span>
                     <span className="mono" style={{ margin: 0, color: 'var(--pink)' }}>{spinning ? 'BO ❚❚' : 'BO ▶'}</span>
                   </div>
