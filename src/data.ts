@@ -45,7 +45,7 @@ export const VINYLS: Vinyl[] = [
   tools:['House', 'R&B']},
 
  {id:'v7',title:'Whatever It Takes',cat:'Imagine Dragons',year:2017,color:'#FFFFFF',
-  cover:'/covers/Whatever-it-takes.jpeg',
+  cover:'/covers/Whatever-it-takes.jpg',
   audio:'/audios/Whatever-it-takes.mp3',
   desc: 'Un morceau qui te pousse à te dépasser. J’adore ici la montée en puissance du refrain et qui explose après. Cette énergie te donne envie de tout donner.',
   tools: ['Rock alternatif', 'Pop rock', 'Arena rock']}]
